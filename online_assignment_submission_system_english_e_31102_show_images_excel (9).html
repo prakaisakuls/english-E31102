@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>English E31102 Assignment System</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f9; margin:20px; }
+    h1,h2 { color:#2c3e50; }
+    .card { background:#fff; padding:15px; margin-bottom:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,.1);}    
+    label { display:block; margin-top:10px; }
+    input,select,button { width:100%; padding:6px; margin-top:5px; }
+    button { background:#3498db; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+    button:hover { background:#2980b9; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th,td { border:1px solid #ccc; padding:8px; text-align:center; }
+    img.preview { width:80px; margin:3px; border-radius:6px; }
+  </style>
+</head>
+<body>
+
+<h1>📘 English E31102 – Online Assignment Submission</h1>
+<p><b>Teacher:</b> Miss Sapsomboon Prakaisakul | <b>Level:</b> M.4 (8 Classrooms)</p>
+
+<div class="card">
+<h2>👩‍🏫 Teacher: Create Assignment</h2>
+<label>Assignment Title</label>
+<input id="title">
+<label>Full Score</label>
+<input id="fullscore" type="number">
+<label>Due Date</label>
+<input id="duedate" type="date">
+<button onclick="createAssignment()">Create Assignment</button>
+<button onclick="cancelAssignment()" style="background:#e74c3c">Cancel Assignment</button>
+<p id="ainfo"></p>
+</div>
+
+<div class="card">
+<h2>🧑‍🎓 Student Submission</h2>
+<label>Name</label>
+<input id="sname">
+<label>Class</label>
+<select id="sclass">
+<option>M.4/1</option><option>M.4/2</option><option>M.4/3</option><option>M.4/4</option>
+<option>M.4/5</option><option>M.4/6</option><option>M.4/7</option><option>M.4/8</option>
+</select>
+<label>Number</label>
+<input id="snum" type="number">
+<label>Upload Images (JPEG/PNG – max 5)</label>
+<input id="sfiles" type="file" accept="image/jpeg,image/png" multiple>
+<button onclick="submitWork()">Submit</button>
+</div>
+
+<div class="card">
+<h2>🔍 Student Check Status</h2>
+<label>Name</label>
+<input id="cname">
+<label>Class</label>
+<select id="cclass">
+<option>M.4/1</option><option>M.4/2</option><option>M.4/3</option><option>M.4/4</option>
+<option>M.4/5</option><option>M.4/6</option><option>M.4/7</option><option>M.4/8</option>
+</select>
+<label>Number</label>
+<input id="cnum" type="number">
+<button onclick="checkStatus()">Check Status</button>
+<p id="statusResult"></p>
+</div>
+
+<div class="card">
+<h2>🔍 Student: Check Submission Status</h2>
+<label>Name</label>
+<input id="cname">
+<label>Class</label>
+<select id="cclass">
+<option>M.4/1</option><option>M.4/2</option><option>M.4/3</option><option>M.4/4</option>
+<option>M.4/5</option><option>M.4/6</option><option>M.4/7</option><option>M.4/8</option>
+</select>
+<label>Number</label>
+<input id="cnum" type="number">
+<button onclick="checkStatus()">Check Status</button>
+<p id="statusResult"></p>
+</div>
+
+<div class="card">
+<h2>🔐 Teacher Login</h2>
+<label>Teacher Password</label>
+<input type="password" id="tpass">
+<button onclick="loginTeacher()">Login</button>
+<p id="loginStatus"></p>
+</div>
+
+<div class="card" id="teacherPanel" style="display:none">
+<h2>📊 Teacher: Check & Score</h2>
+<table id="table">
+<tr><th>Name</th><th>Class</th><th>No.</th><th>Images (click to download)</th><th>Score</th><th>Status</th></tr>
+</table>
+<button onclick="exportExcel()">Export Excel</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let assignment=null; let subs=[];
+function createAssignment(){assignment={t:title.value,s:fullscore.value,d:duedate.value};ainfo.innerHTML=`<b>${assignment.t}</b> | ${assignment.s} points | Due ${assignment.d}`;}
+function cancelAssignment(){assignment=null;ainfo.innerHTML='Assignment canceled';}
+function submitWork(){
+ if(!assignment){alert('No active assignment');return;}
+ const files=sfiles.files; if(files.length>5){alert('Max 5 images');return;}
+ let imgs='';
+ Array.from(files).forEach(f=>{if(['image/jpeg','image/png'].includes(f.type)){let u=URL.createObjectURL(f);imgs+=`<a href='${u}' download><img src='${u}' class='preview'></a>`;}});
+ subs.push({name:sname.value,cls:sclass.value,no:snum.value,imgs:imgs,score:'',status:'Submitted'});
+ render();
+}
+function render(){
+ table.innerHTML='<tr><th>Name</th><th>Class</th><th>No.</th><th>Images (click to download)</th><th>Score</th><th>Status</th></tr>';
+ subs.forEach((s,i)=>{table.innerHTML+=`<tr><td>${s.name}</td><td>${s.cls}</td><td>${s.no}</td><td>${s.imgs}</td><td><input type='number' onchange='subs[${i}].score=this.value'></td><td>${s.status}</td></tr>`});
+}
+function checkStatus(){
+ const r=subs.find(s=>s.name===cname.value && s.cls===cclass.value && s.no==cnum.value);
+ if(!r){ statusResult.innerHTML='❌ No submission found'; }
+ else{ statusResult.innerHTML=`✅ Submitted | Score: ${r.score || 'Not graded yet'}`; }
+}
+
+function loginTeacher(){
+ if(tpass.value==='madee1234'){ teacherPanel.style.display='block'; loginStatus.innerHTML='✅ Login successful'; }
+ else{ loginStatus.innerHTML='❌ Incorrect password'; }
+}
+
+function checkStatus(){
+ const f=subs.find(s=>s.name===cname.value && s.cls===cclass.value && s.no===cnum.value);
+ if(!f){ statusResult.innerHTML='❌ Not submitted'; }
+ else{ statusResult.innerHTML=`✅ Submitted | Score: ${f.score || 'Not graded yet'}`; }
+}
+
+function exportExcel(){
+ const data=subs.map(s=>({Name:s.name,Class:s.cls,Number:s.no,Status:s.status,Score:s.score}));
+ const ws=XLSX.utils.json_to_sheet(data); const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'E31102'); XLSX.writeFile(wb,'English_E31102_Submissions.xlsx');
+}
+</script>
+</body>
+</html>
